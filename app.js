@@ -273,13 +273,14 @@ function renderAccount() {
 }
 
 /* ---------- search ---------- */
-let sTab = 'foryou', topQuery = '', watchedQuery = '', results = [];
+let sTab = 'foryou', topQuery = '', watchedQuery = '', results = [], wFresh = false;
 const examples = () => {
   const h = history.filter(x => byId.has(x.id));
   return shuffle(h).slice(0, 3).map(x => { const r = byId.get(x.id); return (r.recall && r.recall[0]) || r.caption; });
 };
 function renderSearch() {
   $('s-back').hidden = !topQuery; $('s-tabs').hidden = false;
+  $('query').placeholder = sTab === 'watched' ? 'A golden dog playing in the snow...' : 'Search';
   $('s-tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.st === sTab));
   if (sTab === 'watched') return renderWatched();
   return renderMockTab();
@@ -309,15 +310,13 @@ function renderMockTab() {
 function renderWatched() {
   const h = history.filter(x => byId.has(x.id));
   const body = $('search-body');
-  body.innerHTML = `<div class="watched-head"><h2>Find a Reel you've watched</h2><p>Describe what you remember about the Reel.</p>
-    <form id="describe-form" autocomplete="off"><label class="field big">${ico('search')}<input id="describe" type="search" enterkeyhint="search" maxlength="200" placeholder="A golden dog playing in the snow..." aria-label="Describe what you remember about the Reel"></label></form></div>
-    <div id="w-results"></div>`;
-  $('describe').value = watchedQuery;
-  $('describe-form').addEventListener('submit', e => { e.preventDefault(); watchedQuery = $('describe').value.trim(); runWatched(); $('describe').blur(); });
+  watchedQuery = topQuery.trim();
+  body.innerHTML = (watchedQuery ? '' : `<div class="watched-head"><h2>Find a Reel you've watched</h2><p>Describe what you remember about the Reel in the search bar above.</p></div>`)
+    + `<div id="w-results"></div>`;
   if (!h.length) { $('w-results').innerHTML = `<div class="empty">${ico('history')}<h3>No watched reels yet</h3><p>Reels you watch for 2 seconds or more become searchable here.</p></div>`; return; }
-  if (watchedQuery) return runWatched(true);
+  if (watchedQuery) { const f = wFresh; wFresh = false; return runWatched(!f); }
   $('w-results').innerHTML = `<div class="sub">Try something like</div><div class="chips">${examples().map(q => `<button type="button" class="chip">${esc(q)}</button>`).join('')}</div>`;
-  $('w-results').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { watchedQuery = c.textContent; $('describe').value = watchedQuery; runWatched(); }));
+  $('w-results').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('query').value = c.textContent; $('clear-q').hidden = false; topQuery = c.textContent; wFresh = true; renderSearch(); }));
 }
 function runWatched(silent) {
   const q = watchedQuery; if (!q) return renderWatched();
@@ -333,11 +332,11 @@ function runWatched(silent) {
     + (rest.length ? `<div class="sub">Other reels you watched</div><div class="grid">${rest.map(id => tile(id, false)).join('')}</div>` : '');
   $('w-results').querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => openViewer(t.dataset.id, { query: q, rank: results.indexOf(t.dataset.id) + 1 })));
 }
-$('search-form').addEventListener('submit', e => { e.preventDefault(); const q = $('query').value.trim(); if (!q) return; topQuery = q; log('top_search', { q }); $('query').blur(); renderSearch(); });
+$('search-form').addEventListener('submit', e => { e.preventDefault(); const q = $('query').value.trim(); if (!q) return; topQuery = q; wFresh = true; log('top_search', { q, tab: sTab }); $('query').blur(); renderSearch(); });
 $('query').addEventListener('input', () => { $('clear-q').hidden = !$('query').value; });
 $('clear-q').addEventListener('click', () => { $('query').value = ''; $('clear-q').hidden = true; $('query').focus(); });
-$('s-back').addEventListener('click', () => { topQuery = ''; $('query').value = ''; $('clear-q').hidden = true; renderSearch(); });
-$('s-tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sTab = b.dataset.st; log('search_tab', { tab: sTab }); renderSearch(); }));
+$('s-back').addEventListener('click', () => { topQuery = ''; watchedQuery = ''; $('query').value = ''; $('clear-q').hidden = true; renderSearch(); });
+$('s-tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sTab = b.dataset.st; wFresh = !!topQuery; log('search_tab', { tab: sTab }); renderSearch(); }));
 
 /* ---------- viewer: a reel opened from Search, then keep scrolling to new reels ---------- */
 let viewerCtx = null, vOrder = [], vActive = -1, vGen = 0, askState = 'none';
