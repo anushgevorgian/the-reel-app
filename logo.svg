@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <clipPath id="c"><rect width="120" height="120" rx="30"/></clipPath>
+    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="g"/><feFlood flood-color="#fff" flood-opacity=".55"/><feComposite in2="g" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a3cf0"/><stop offset=".45" stop-color="#d9388f"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="120" height="120" fill="url(#g)"/>
+    <g filter="url(#b)">
+      <circle cx="18" cy="14" r="38" fill="#6a3df5"/>
+      <circle cx="96" cy="26" r="34" fill="#c637b8"/>
+      <circle cx="64" cy="64" r="30" fill="#f2437d"/>
+      <circle cx="104" cy="104" r="34" fill="#ff7a3d"/>
+      <circle cx="16" cy="112" r="36" fill="#ffd35c"/>
+    </g>
+    <rect width="120" height="120" fill="url(#g)" opacity=".18"/>
+  </g>
+  <g filter="url(#s)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 28a32 32 0 1 1-29.6 19.8" stroke-width="7"/>
+    <path d="M52 47.5v25l21-12.5z" fill="#fff" stroke-width="5"/>
+    <circle cx="35.5" cy="36.5" r="3.6" fill="#fff" stroke="none"/>
+  </g>
+</svg>
