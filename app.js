@@ -404,7 +404,7 @@ async function boot() {
     extend();
     want(order.slice(0, 3));
     await srcFor(order[0]);
-    $('start-status').textContent = `${reels.length} reels ready`;
+    $('start-status').textContent = '';
   } catch (e) {
     $('start-status').textContent = 'Could not load reels. Check the connection and reload.';
     console.error(e);
